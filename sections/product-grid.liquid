@@ -27,7 +27,7 @@
 
   {%- if featured_collection == blank -%}
     {%- if request.design_mode -%}
-      <p class="product-grid__hint">Pick a collection in the section settings.</p>
+      <p class="product-grid__hint">{{ 'collections.select_collection_hint' | t }}</p>
     {%- endif -%}
 
     <ul class="product-grid__grid" role="list">
@@ -41,7 +41,7 @@
           <div class="product-grid__media">
             {{ placeholder_name | placeholder_svg_tag: 'product-grid__placeholder' }}
           </div>
-          <p class="product-grid__title">Product title</p>
+          <p class="product-grid__title">{{ 'products.product.placeholder_title' | t }}</p>
         </li>
       {%- endfor -%}
     </ul>
@@ -60,10 +60,7 @@
                 {{
                   product.featured_image
                   | image_url: width: 800
-                  | image_tag:
-                    loading: 'lazy',
-                    widths: '200, 400, 600, 800',
-                    sizes: image_sizes
+                  | image_tag: loading: 'lazy', widths: '200, 400, 600, 800', sizes: image_sizes
                 }}
               {%- else -%}
                 {{ 'product-1' | placeholder_svg_tag: 'product-grid__placeholder' }}
@@ -77,35 +74,36 @@
             <p class="product-grid__title">{{ product.title | escape }}</p>
           </a>
 
-          {%- capture price -%}
-            {%- if product.price_varies -%}From {% endif -%}
-            {{- product.price | money -}}
-          {%- endcapture -%}
+          {%- assign price = product.price | money -%}
+          {%- if product.price_varies -%}
+            {%- assign price = 'products.product.price_from' | t: price: price -%}
+          {%- endif -%}
 
           <p class="product-grid__price">
             {%- if product.compare_at_price > product.price -%}
-              <span class="product-grid__badge">Sale</span>
+              <span class="product-grid__badge">{{ 'products.product.on_sale' | t }}</span>
               <s>{{ product.compare_at_price | money }}</s>
             {%- endif %}
             {{ price }}
           </p>
 
           {%- unless product.available -%}
-            <p class="product-grid__sold-out">Sold out</p>
+            <p class="product-grid__sold-out">{{ 'products.product.sold_out' | t }}</p>
           {%- endunless -%}
         </li>
       {%- else -%}
-        <li class="product-grid__empty">This collection has no products yet.</li>
+        <li class="product-grid__empty">{{ 'collections.empty' | t }}</li>
       {%- endfor -%}
     </ul>
 
     {% # products_count is the whole collection, not the limited loop above %}
-    <p class="product-grid__count">
-      <a href="{{ featured_collection.url }}">
-        View all {{ featured_collection.products_count }}
-        {{ featured_collection.products_count | pluralize: 'product', 'products' }}
-      </a>
-    </p>
+    {%- if featured_collection.products_count > 0 -%}
+      <p class="product-grid__count">
+        <a href="{{ featured_collection.url }}">
+          {{ 'collections.view_all' | t: count: featured_collection.products_count }}
+        </a>
+      </p>
+    {%- endif -%}
   {%- endif -%}
 </div>
 

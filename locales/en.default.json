@@ -28,7 +28,21 @@
     }
   },
   "collections": {
-    "title": "Collections"
+    "title": "Collections",
+    "empty": "This collection has no products yet.",
+    "select_collection_hint": "Pick a collection in the section settings.",
+    "view_all": {
+      "one": "View all {{ count }} product",
+      "other": "View all {{ count }} products"
+    }
+  },
+  "products": {
+    "product": {
+      "on_sale": "Sale",
+      "sold_out": "Sold out",
+      "price_from": "From {{ price }}",
+      "placeholder_title": "Product title"
+    }
   },
   "gift_card": {
     "add_to_apple_wallet": "Add to Apple Wallet",
