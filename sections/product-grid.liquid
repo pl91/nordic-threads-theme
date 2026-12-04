@@ -19,7 +19,7 @@
 
 <div
   class="product-grid"
-  style="--columns-desktop: {{ section.settings.columns_desktop }};"
+  style="--columns-desktop: {{ section.settings.columns_desktop }}; --padding-top: {{ section.settings.padding_top }}px; --padding-bottom: {{ section.settings.padding_bottom }}px;"
 >
   {%- if heading != blank -%}
     <h2 class="product-grid__heading">{{ heading | escape }}</h2>
@@ -107,10 +107,10 @@
   {%- endif -%}
 </div>
 
-{% # stylesheet can't contain Liquid; the column setting arrives via --columns-desktop %}
+{% # stylesheet can't contain Liquid; settings arrive via CSS custom properties on the wrapper %}
 {% stylesheet %}
   .product-grid {
-    padding-block: 3rem;
+    padding-block: var(--padding-top) var(--padding-bottom);
   }
 
   .product-grid__heading {
@@ -238,6 +238,30 @@
       "id": "show_vendor",
       "label": "Show vendor",
       "default": false
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+        {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
     }
   ],
   "disabled_on": {
