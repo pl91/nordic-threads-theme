@@ -62,6 +62,19 @@
                   | image_url: width: 800
                   | image_tag: loading: 'lazy', widths: '200, 400, 600, 800', sizes: image_sizes
                 }}
+                {%- assign second_media = product.media[1] -%}
+                {%- if second_media != blank and second_media.media_type == 'image' -%}
+                  {{
+                    second_media.preview_image
+                    | image_url: width: 800
+                    | image_tag:
+                      loading: 'lazy',
+                      widths: '200, 400, 600, 800',
+                      sizes: image_sizes,
+                      class: 'product-grid__hover-image',
+                      alt: ''
+                  }}
+                {%- endif -%}
               {%- else -%}
                 {{ 'product-1' | placeholder_svg_tag: 'product-grid__placeholder' }}
               {%- endif -%}
@@ -152,6 +165,30 @@
     aspect-ratio: 3 / 4;
     overflow: hidden;
     background-color: #f3f3f3;
+    position: relative;
+  }
+
+  .product-grid__hover-image {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+
+  @media (hover: hover) {
+    .product-grid__link:hover .product-grid__hover-image {
+      opacity: 1;
+    }
+  }
+
+  .product-grid__link:focus-visible .product-grid__hover-image {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .product-grid__hover-image {
+      transition: none;
+    }
   }
 
   .product-grid__media img,
@@ -253,7 +290,7 @@
       "unit": "px",
       "default": 48
     },
-        {
+    {
       "type": "range",
       "id": "padding_bottom",
       "label": "Padding bottom",
