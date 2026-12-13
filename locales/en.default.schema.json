@@ -13,6 +13,7 @@
     "article": "Article",
     "block": "Block",
     "blog": "Blog",
+    "button": "Button",
     "cart": "Cart",
     "collection": "Collection",
     "collections": "Collections",
@@ -46,14 +47,18 @@
   "labels": {
     "alignment": "Alignment",
     "background": "Background",
+    "button_style": "Style",
     "foreground": "Foreground",
     "grid_gap": "Grid spacing",
     "grid_item_width": "Grid item width",
     "heading": "Heading",
     "heading_tag": "Heading level",
     "input_corner_radius": "Input corner radius",
+    "label": "Label",
     "layout_direction": "Layout direction",
+    "link": "Link",
     "menu": "Menu",
+    "open_in_new_tab": "Open link in a new tab",
     "padding": "Padding",
     "page_margin": "Page margin",
     "page_width": "Page width",
@@ -66,6 +71,11 @@
       "left": "Left",
       "center": "Center",
       "right": "Right"
+    },
+    "button_style": {
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "link": "Link"
     },
     "direction": {
       "horizontal": "Horizontal",
