@@ -26,6 +26,7 @@
     "footer": "Footer",
     "group": "Group",
     "header": "Header",
+    "heading": "Heading",
     "layout": "Layout",
     "main": "Main",
     "page": "Page",
@@ -48,6 +49,8 @@
     "foreground": "Foreground",
     "grid_gap": "Grid spacing",
     "grid_item_width": "Grid item width",
+    "heading": "Heading",
+    "heading_tag": "Heading level",
     "input_corner_radius": "Input corner radius",
     "layout_direction": "Layout direction",
     "menu": "Menu",
@@ -81,5 +84,14 @@
       "subtitle": "Subtitle",
       "normal": "Normal text"
     },
+    "heading_tag": {
+      "h1": "H1",
+      "h2": "H2",
+      "h3": "H3"
+    }
+  },
+  "info": {
+    "button_link": "Buttons without a link are hidden on the storefront.",
+    "heading_tag": "Use H1 once per page, usually for the main heading in the first section."
   }
 }

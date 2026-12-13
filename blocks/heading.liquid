@@ -1,0 +1,81 @@
+{% doc %}
+  Renders a heading whose level (h1 to h3) is set in the theme editor, so a
+  section can carry a real document heading instead of styled text.
+
+  Renders nothing when the heading is blank.
+
+  @example
+  {% content_for 'block', type: 'heading', id: 'heading' %}
+{% enddoc %}
+
+{%- if block.settings.heading != blank -%}
+  {%- assign tag = block.settings.heading_tag -%}
+
+  {% # inline_richtext returns HTML (bold, italic, links), so it is output unescaped %}
+  <{{ tag }}
+    class="heading heading--{{ tag }}"
+    style="--heading-align: {{ block.settings.alignment }};"
+    {{ block.shopify_attributes }}
+  >
+    {{ block.settings.heading }}
+  </{{ tag }}>
+{%- endif -%}
+
+{% stylesheet %}
+  .heading {
+    text-align: var(--heading-align);
+    line-height: 1.15;
+  }
+
+  /*
+    Fluid sizes: the rem part keeps text scaling with browser zoom (WCAG 1.4.4),
+    the vw part shrinks large headings on small screens.
+  */
+  .heading--h1 {
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+    font-weight: 700;
+  }
+
+  .heading--h2 {
+    font-size: clamp(1.75rem, 1.25rem + 2vw, 3rem);
+    font-weight: 700;
+  }
+
+  .heading--h3 {
+    font-size: clamp(1.375rem, 1.125rem + 1vw, 2rem);
+    font-weight: 600;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.heading",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Heading"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:labels.heading_tag",
+      "info": "t:info.heading_tag",
+      "options": [
+        { "value": "h1", "label": "t:options.heading_tag.h1" },
+        { "value": "h2", "label": "t:options.heading_tag.h2" },
+        { "value": "h3", "label": "t:options.heading_tag.h3" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "text_alignment",
+      "id": "alignment",
+      "label": "t:labels.alignment",
+      "default": "left"
+    }
+  ],
+  "presets": [{ "name": "t:general.heading" }]
+}
+{% endschema %}
