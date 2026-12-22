@@ -28,6 +28,7 @@
     "group": "Group",
     "header": "Header",
     "heading": "Heading",
+    "hero": "Hero",
     "layout": "Layout",
     "main": "Main",
     "page": "Page",
@@ -40,6 +41,7 @@
     "section": "Section",
     "settings": "Settings",
     "sidebar": "Sidebar",
+    "spacing": "Spacing",
     "text": "Text",
     "theme": "Theme",
     "typography": "Typography"
@@ -48,23 +50,32 @@
     "alignment": "Alignment",
     "background": "Background",
     "button_style": "Style",
+    "content_alignment": "Content alignment",
+    "content_position": "Content position",
     "foreground": "Foreground",
     "grid_gap": "Grid spacing",
     "grid_item_width": "Grid item width",
     "heading": "Heading",
     "heading_tag": "Heading level",
+    "height": "Height",
+    "image": "Image",
     "input_corner_radius": "Input corner radius",
     "label": "Label",
     "layout_direction": "Layout direction",
     "link": "Link",
     "menu": "Menu",
     "open_in_new_tab": "Open link in a new tab",
+    "overlay_color": "Overlay color",
+    "overlay_opacity": "Overlay opacity",
     "padding": "Padding",
+    "padding_bottom": "Padding bottom",
+    "padding_top": "Padding top",
     "page_margin": "Page margin",
     "page_width": "Page width",
     "show_payment_icons": "Show payment icons",
     "text_style": "Text style",
-    "text": "Text"
+    "text": "Text",
+    "text_color": "Text color"
   },
   "options": {
     "alignment": {
@@ -77,9 +88,20 @@
       "secondary": "Secondary",
       "link": "Link"
     },
+    "content_position": {
+      "top": "Top",
+      "center": "Center",
+      "bottom": "Bottom"
+    },
     "direction": {
       "horizontal": "Horizontal",
       "vertical": "Vertical"
+    },
+    "height": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "full_screen": "Full screen"
     },
     "page_width": {
       "narrow": "Narrow",
@@ -102,6 +124,7 @@
   },
   "info": {
     "button_link": "Buttons without a link are hidden on the storefront.",
-    "heading_tag": "Use H1 once per page, usually for the main heading in the first section."
+    "heading_tag": "Use H1 once per page, usually for the main heading in the first section.",
+    "overlay_opacity": "Increase if text is hard to read over the image."
   }
 }
