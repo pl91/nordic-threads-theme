@@ -1,0 +1,300 @@
+{% comment %}
+  Hero: a full-width image banner with merchant-arranged content on top.
+  Content is any theme block (heading, text, button, group); the preset starts
+  with a heading, a line of text and a row of two buttons.
+{% endcomment %}
+
+{%- liquid
+  assign image = section.settings.image
+
+  # The first section is usually the page's Largest Contentful Paint, so its
+  # image is preloaded and fetched first. Later heroes lazy-load.
+  if section.index == 1
+    assign loading = 'eager'
+    assign fetchpriority = 'high'
+    assign preload = true
+  else
+    assign loading = 'lazy'
+    assign fetchpriority = 'auto'
+    assign preload = false
+  endif
+-%}
+
+{% comment %}
+  Text color and overlay color replace the theme's color variables for this
+  section only, so blocks that use them (button styles, inherited text color)
+  stay readable on the image without hero-specific code in each block.
+{% endcomment %}
+<div
+  class="hero hero--{{ section.settings.height }} full-width"
+  style="
+    --color-foreground: {{ section.settings.text_color }};
+    --color-background: {{ section.settings.overlay_color }};
+    --hero-overlay-opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+    --hero-horizontal: {{ section.settings.content_alignment }};
+    --hero-vertical: {{ section.settings.content_position }};
+    --padding-top: {{ section.settings.padding_top }}px;
+    --padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="hero__media">
+    {%- if image != blank -%}
+      {{
+        image
+        | image_url: width: 3840
+        | image_tag:
+          widths: '750, 1100, 1500, 1800, 2200, 2800, 3840',
+          sizes: '100vw',
+          loading: loading,
+          fetchpriority: fetchpriority,
+          preload: preload,
+          class: 'hero__image'
+      }}
+    {%- else -%}
+      {{ 'hero-apparel-1' | placeholder_svg_tag: 'hero__image' }}
+    {%- endif -%}
+  </div>
+
+  <div class="hero__content">
+    {% content_for 'blocks' %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: var(--content-grid);
+    min-height: var(--hero-min-height);
+  }
+
+  /* min-height, not height, so zoomed or long content grows the hero instead of being clipped */
+  .hero--small {
+    --hero-min-height: 20rem;
+  }
+
+  .hero--medium {
+    --hero-min-height: 30rem;
+  }
+
+  .hero--large {
+    --hero-min-height: 40rem;
+  }
+
+  .hero--full-screen {
+    --hero-min-height: 100svh;
+  }
+
+  @media (min-width: 750px) {
+    .hero--small {
+      --hero-min-height: 25rem;
+    }
+
+    .hero--medium {
+      --hero-min-height: 35rem;
+    }
+
+    .hero--large {
+      --hero-min-height: 45rem;
+    }
+  }
+
+  .hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--color-background);
+  }
+
+  .hero__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-background);
+    opacity: var(--hero-overlay-opacity);
+  }
+
+  .hero__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero__content {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: var(--hero-vertical);
+    align-items: var(--hero-horizontal);
+    gap: 1rem;
+    padding-block: var(--padding-top) var(--padding-bottom);
+    color: var(--color-foreground);
+  }
+
+  /*
+    Skeleton's group block spreads a horizontal row edge to edge and clips
+    overflow, which cuts off button focus outlines. Inside the hero, a row
+    sits together, wraps on small screens and leaves outlines visible.
+    Descendant selector: Shopify wraps each block in its own .shopify-block div.
+  */
+  .hero__content .group--horizontal {
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    overflow: visible;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.hero",
+  "tag": "section",
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.image"
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "t:labels.height",
+      "options": [
+        { "value": "small", "label": "t:options.height.small" },
+        { "value": "medium", "label": "t:options.height.medium" },
+        { "value": "large", "label": "t:options.height.large" },
+        { "value": "full-screen", "label": "t:options.height.full_screen" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "t:labels.content_alignment",
+      "options": [
+        { "value": "flex-start", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "flex-end", "label": "t:options.alignment.right" }
+      ],
+      "default": "flex-start"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "t:labels.content_position",
+      "options": [
+        { "value": "flex-start", "label": "t:options.content_position.top" },
+        { "value": "center", "label": "t:options.content_position.center" },
+        { "value": "flex-end", "label": "t:options.content_position.bottom" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.text_color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "t:labels.overlay_color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "t:labels.overlay_opacity",
+      "info": "t:info.overlay_opacity",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "t:general.spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:labels.padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:labels.padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "presets": [
+    {
+      "name": "t:general.hero",
+      "blocks": [
+        {
+          "type": "heading",
+          "settings": {
+            "heading": "Welcome to our store",
+            "heading_tag": "h1"
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "text": "Introduce your brand or highlight a collection.",
+            "text_style": "text--normal"
+          }
+        },
+        {
+          "type": "group",
+          "settings": {
+            "layout_direction": "group--horizontal"
+          },
+          "blocks": [
+            {
+              "type": "button",
+              "settings": {
+                "label": "Shop now",
+                "link": "/collections/all",
+                "style": "primary"
+              }
+            },
+            {
+              "type": "button",
+              "settings": {
+                "label": "Browse collections",
+                "link": "/collections",
+                "style": "secondary"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

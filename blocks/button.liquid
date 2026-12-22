@@ -1,0 +1,149 @@
+{% doc %}
+  Renders a link styled as a button.
+
+  Renders nothing without a label. A button without a link is hidden from
+  shoppers but shown dimmed in the theme editor, so the merchant can fix it.
+
+  @example
+  {% content_for 'block', type: 'button', id: 'button' %}
+{% enddoc %}
+
+{%- liquid
+  assign label = block.settings.label
+  assign link = block.settings.link
+  assign new_tab = block.settings.open_in_new_tab
+  assign classes = 'button button--' | append: block.settings.style
+-%}
+
+{%- if label != blank -%}
+  {%- if link != blank -%}
+    <a
+      href="{{ link }}"
+      class="{{ classes }}"
+      {% if new_tab %}
+        target="_blank" rel="noopener"
+      {% endif %}
+      {{ block.shopify_attributes }}
+    >
+      {{- label | escape -}}
+      {%- if new_tab -%}
+        <span class="visually-hidden"> {{ 'accessibility.opens_in_new_tab' | t }}</span>
+      {%- endif -%}
+    </a>
+  {%- elsif request.design_mode -%}
+    {% # A span, not a link: the editor preview must not be focusable or clickable %}
+    <span class="{{ classes }} button--placeholder" {{ block.shopify_attributes }}>
+      {{- label | escape -}}
+    </span>
+  {%- endif -%}
+{%- endif -%}
+
+{% stylesheet %}
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.75rem 1.5rem;
+    border: 2px solid var(--color-foreground);
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .button--primary {
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  .button--secondary {
+    background-color: transparent;
+    color: var(--color-foreground);
+  }
+
+  .button--link {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    border: none;
+    background-color: transparent;
+    color: var(--color-foreground);
+    padding-inline: 0;
+  }
+
+  /*
+    Primary darkens rather than going transparent on hover, so it keeps its
+    contrast when placed over an image.
+  */
+  @media (hover: hover) {
+    .button--primary:hover {
+      background-color: color-mix(in srgb, var(--color-foreground) 85%, var(--color-background));
+    }
+
+    .button--secondary:hover {
+      background-color: var(--color-foreground);
+      color: var(--color-background);
+    }
+
+    .button--link:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  .button:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 3px;
+  }
+
+  .button--placeholder {
+    border-style: dashed;
+    opacity: 0.5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .button {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.button",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:labels.label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:labels.link",
+      "info": "t:info.button_link",
+      "default": "/collections/all"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:labels.button_style",
+      "options": [
+        { "value": "primary", "label": "t:options.button_style.primary" },
+        { "value": "secondary", "label": "t:options.button_style.secondary" },
+        { "value": "link", "label": "t:options.button_style.link" }
+      ],
+      "default": "primary"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_in_new_tab",
+      "label": "t:labels.open_in_new_tab",
+      "default": false
+    }
+  ],
+  "presets": [{ "name": "t:general.button" }]
+}
+{% endschema %}
