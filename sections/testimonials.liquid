@@ -1,0 +1,220 @@
+{% comment %}
+  Testimonials: customer quotes picked from the store's Testimonial metaobject
+  entries (type `testimonial`: quote, author, optional detail and 1–5 rating),
+  rendered through snippets/testimonial-card.liquid.
+
+  Sample cards render only in the theme editor, so placeholder quotes are never
+  shown to shoppers as real reviews. With no entries picked, shoppers see nothing.
+{% endcomment %}
+
+{%- liquid
+  assign testimonials = section.settings.testimonials
+  assign heading = section.settings.heading
+  assign heading_id = 'TestimonialsHeading-' | append: section.id
+
+  assign quote_size = '1.125rem'
+  if section.settings.quote_size == 'large'
+    assign quote_size = '1.5rem'
+  endif
+-%}
+
+{%- if testimonials != blank or request.design_mode -%}
+  <div
+    class="testimonials"
+    style="--columns-desktop: {{ section.settings.columns_desktop }}; --padding-top: {{ section.settings.padding_top }}px; --padding-bottom: {{ section.settings.padding_bottom }}px; --quote-size: {{ quote_size }};"
+  >
+    {%- if heading != blank -%}
+      <h2 id="{{ heading_id }}" class="testimonials__heading">{{ heading | escape }}</h2>
+    {%- endif -%}
+
+    {%- if testimonials == blank -%}
+      <p class="testimonials__hint">{{ 'sections.testimonials.editor_hint' | t }}</p>
+    {%- endif -%}
+
+    {% comment %}
+      On mobile the list scrolls sideways. A scrollable region must be reachable
+      by keyboard (WCAG 2.1.1), so it is focusable and labelled by the heading.
+    {% endcomment %}
+    <div
+      class="testimonials__scroller"
+      role="region"
+      tabindex="0"
+      {% if heading != blank %}
+        aria-labelledby="{{ heading_id }}"
+      {% else %}
+        aria-label="{{ 'sections.testimonials.region_label' | t }}"
+      {% endif %}
+    >
+      <ul class="testimonials__list" role="list">
+        {%- if testimonials != blank -%}
+          {%- for testimonial in testimonials -%}
+            <li class="testimonials__item">
+              {%- liquid
+                assign rating = nil
+                if section.settings.show_rating
+                  assign rating = testimonial.rating.value.rating
+                endif
+              -%}
+              {%- render 'testimonial-card',
+                quote: testimonial.quote.value,
+                author: testimonial.author.value,
+                detail: testimonial.detail.value,
+                rating: rating,
+                rating_max: testimonial.rating.value.scale_max
+              -%}
+            </li>
+          {%- endfor -%}
+        {%- else -%}
+          {%- liquid
+            assign sample_quote = 'sections.testimonials.sample_quote' | t
+            assign sample_author = 'sections.testimonials.sample_author' | t
+            assign sample_rating = nil
+            if section.settings.show_rating
+              assign sample_rating = 5
+            endif
+          -%}
+          {%- for i in (1..3) -%}
+            <li class="testimonials__item">
+              {%- render 'testimonial-card', quote: sample_quote, author: sample_author, rating: sample_rating -%}
+            </li>
+          {%- endfor -%}
+        {%- endif -%}
+      </ul>
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .testimonials {
+    padding-block: var(--padding-top) var(--padding-bottom);
+  }
+
+  .testimonials__heading {
+    margin-bottom: 1.5rem;
+  }
+
+  .testimonials__hint {
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    border: 1px dashed currentColor;
+  }
+
+  .testimonials__scroller {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+  }
+
+  .testimonials__scroller:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 4px;
+  }
+
+  /* Mobile: one card per view with the next peeking in, so it reads as scrollable */
+  .testimonials__list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 85%;
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .testimonials__item {
+    scroll-snap-align: start;
+  }
+
+  @media (min-width: 750px) {
+    .testimonials__scroller {
+      overflow-x: visible;
+    }
+
+    .testimonials__list {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(var(--columns-desktop), minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.testimonials",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "What our customers say"
+    },
+    {
+      "type": "metaobject_list",
+      "id": "testimonials",
+      "label": "t:labels.testimonials",
+      "info": "t:info.testimonials",
+      "metaobject_type": "testimonial",
+      "limit": 12
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "t:labels.columns_desktop",
+      "options": [
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" }
+      ],
+      "default": "3"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "t:labels.show_rating",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "quote_size",
+      "label": "t:labels.quote_size",
+      "options": [
+        { "value": "normal", "label": "t:options.size.normal" },
+        { "value": "large", "label": "t:options.size.large" }
+      ],
+      "default": "normal"
+    },
+    {
+      "type": "header",
+      "content": "t:general.spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:labels.padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:labels.padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "presets": [
+    {
+      "name": "t:general.testimonials"
+    }
+  ]
+}
+{% endschema %}

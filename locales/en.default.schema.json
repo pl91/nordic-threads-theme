@@ -42,6 +42,7 @@
     "settings": "Settings",
     "sidebar": "Sidebar",
     "spacing": "Spacing",
+    "testimonials": "Testimonials",
     "text": "Text",
     "theme": "Theme",
     "typography": "Typography"
@@ -50,6 +51,7 @@
     "alignment": "Alignment",
     "background": "Background",
     "button_style": "Style",
+    "columns_desktop": "Columns on desktop",
     "content_alignment": "Content alignment",
     "content_position": "Content position",
     "foreground": "Foreground",
@@ -72,7 +74,10 @@
     "padding_top": "Padding top",
     "page_margin": "Page margin",
     "page_width": "Page width",
+    "quote_size": "Quote size",
     "show_payment_icons": "Show payment icons",
+    "show_rating": "Show rating",
+    "testimonials": "Testimonials",
     "text_style": "Text style",
     "text": "Text",
     "text_color": "Text color"
@@ -109,6 +114,7 @@
     },
     "size": {
       "large": "Large",
+      "normal": "Normal",
       "small": "Small"
     },
     "text_style": {
@@ -125,6 +131,7 @@
   "info": {
     "button_link": "Buttons without a link are hidden on the storefront.",
     "heading_tag": "Use H1 once per page, usually for the main heading in the first section.",
-    "overlay_opacity": "Increase if text is hard to read over the image."
+    "overlay_opacity": "Increase if text is hard to read over the image.",
+    "testimonials": "Add and edit entries in Content > Metaobjects > Testimonial."
   }
 }
