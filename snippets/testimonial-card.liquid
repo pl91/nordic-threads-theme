@@ -1,0 +1,105 @@
+{% doc %}
+  Renders one testimonial as a figure: optional star rating, the quote and
+  its attribution.
+
+  @param {string} quote - Testimonial text; line breaks are kept
+  @param {string} author - Name shown under the quote
+  @param {string} [detail] - Secondary line, e.g. a city or "Verified buyer"
+  @param {number} [rating] - Rating value; nothing is shown when blank
+  @param {number} [rating_max] - Top of the rating scale, defaults to 5
+
+  @example
+  {% render 'testimonial-card',
+    quote: testimonial.quote.value,
+    author: testimonial.author.value,
+    detail: testimonial.detail.value,
+    rating: testimonial.rating.value.rating,
+    rating_max: testimonial.rating.value.scale_max
+  %}
+{% enddoc %}
+
+{%- liquid
+  if rating != blank
+    assign max = rating_max | default: 5 | round
+    # Whole stars only, rounded down so a 4.5 never shows as five
+    assign filled = rating | floor
+    assign rating_text = rating | round: 1
+    if rating_text == filled
+      assign rating_text = filled
+    endif
+  endif
+-%}
+
+<figure class="testimonial-card">
+  {%- if rating != blank -%}
+    {% # Stars are decorative; screen readers get the rating as text instead %}
+    <p class="testimonial-card__rating">
+      <span class="visually-hidden">
+        {{- 'sections.testimonials.rating' | t: rating: rating_text, max: max -}}
+      </span>
+      <span class="testimonial-card__stars" aria-hidden="true">
+        {%- for i in (1..max) -%}
+          <span class="testimonial-card__star{% if i <= filled %} testimonial-card__star--filled{% endif %}">★</span>
+        {%- endfor -%}
+      </span>
+    </p>
+  {%- endif -%}
+
+  <blockquote class="testimonial-card__quote">
+    <p>{{ quote | escape | newline_to_br }}</p>
+  </blockquote>
+
+  <figcaption class="testimonial-card__caption">
+    <span class="testimonial-card__author">{{ author | escape }}</span>
+    {%- if detail != blank -%}
+      <span class="testimonial-card__detail">{{ detail | escape }}</span>
+    {%- endif -%}
+  </figcaption>
+</figure>
+
+{% stylesheet %}
+  .testimonial-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    height: 100%;
+    padding: 1.5rem;
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 20%, transparent);
+  }
+
+  .testimonial-card__stars {
+    display: inline-flex;
+    gap: 0.125rem;
+    font-size: 1.125rem;
+    line-height: 1;
+  }
+
+  .testimonial-card__star {
+    opacity: 0.25;
+  }
+
+  .testimonial-card__star--filled {
+    opacity: 1;
+  }
+
+  .testimonial-card__quote {
+    font-size: var(--quote-size, 1.125rem);
+    line-height: 1.5;
+  }
+
+  /* Pushes the attribution to the bottom so cards in a row line up */
+  .testimonial-card__caption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: auto;
+  }
+
+  .testimonial-card__author {
+    font-weight: 600;
+  }
+
+  .testimonial-card__detail {
+    font-size: 0.875rem;
+  }
+{% endstylesheet %}
